@@ -101,7 +101,7 @@ public class PluginCompatibilityTests
         System.IO.Compression.ZipFile.ExtractToDirectory(zip, folder);
         try
         {
-            var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "PluginManifest.json"))).RootElement;
+            var manifest = System.Text.Json.JsonElement.Parse(File.ReadAllText(Path.Combine(folder, "PluginManifest.json")));
             Assert.AreEqual("Devices plugin", manifest.GetProperty("name").GetString());
             Assert.AreEqual(Path.GetFileName(zip), manifest.GetProperty("installedPackageFilename").GetString());
             Assert.AreEqual(typeof(IDevice).Assembly.GetName().Version!.Major, Version.Parse(manifest.GetProperty("coreVersion").GetString()!).Major);
@@ -157,7 +157,7 @@ public class PluginCompatibilityTests
         System.IO.Compression.ZipFile.ExtractToDirectory(zip, folder);
         try
         {
-            var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "PluginManifest.json"))).RootElement;
+            var manifest = System.Text.Json.JsonElement.Parse(File.ReadAllText(Path.Combine(folder, "PluginManifest.json")));
             Assert.AreEqual("Template smoke", manifest.GetProperty("name").GetString());
             Assert.IsTrue(RIoT2.Core.Plugins.PluginCompatibility.IsCompatible(manifest.GetProperty("coreVersion").GetString(),
                 RIoT2.Core.Plugins.PluginCompatibility.HostCoreVersion, out var reason), reason);
