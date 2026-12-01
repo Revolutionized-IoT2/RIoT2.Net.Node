@@ -35,10 +35,10 @@ first) can be connected from the UI through the orchestrator. Needs RIoT2.Core 2
   omitted for the others.
 - Changed: the device endpoints moved from `Program.cs` to `DeviceEndpoints.cs`; routes and policies are unchanged.
 - Tests: `DeviceAuthorizationEndpointTests` covers the routes, their errors and the status.
-- Changed: the images include ffmpeg, which the Eufy Security devices' snapshot command of RIoT2.Net.Devices 3.0.0
+- Changed: the images include ffmpeg, which the Eufy Security devices' snapshot command of RIoT2.Net.Devices 2.2.0
   uses to turn a camera's live video frame into a JPEG.
 - Changed: the images include Node.js 24 (the official binary, copied from the `node:24` image), which runs eufy-sdk
-  for the Eufy Security (eufy-sdk) device of RIoT2.Net.Devices 3.0.0.
+  for the Eufy Security (eufy-sdk) device of RIoT2.Net.Devices 2.2.0.
 
 ## [2.1.0] - 2026-11-04
 
