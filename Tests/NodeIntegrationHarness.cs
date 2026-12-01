@@ -27,7 +27,7 @@ namespace RIoT2.Net.Node.Tests;
 
 internal sealed class NodeIntegrationHarness : IAsyncDisposable
 {
-    private readonly MqttServer _broker;
+    private MqttServer _broker;
     private readonly IMqttClient _peer = new MqttFactory().CreateMqttClient();
     private readonly WebApplication _api;
     private readonly IHost _host;
@@ -43,7 +43,7 @@ internal sealed class NodeIntegrationHarness : IAsyncDisposable
     private Task? _stop;
     private int _revision;
     private int _fetches;
-    private readonly int _port;
+    private int _port;
 
     public EasyPLC Device { get; }
     public DeviceService Devices { get; }
@@ -65,13 +65,7 @@ internal sealed class NodeIntegrationHarness : IAsyncDisposable
     {
         DataFolder = dataFolder ?? Path.Combine(Path.GetTempPath(), "riot2-node-" + Guid.NewGuid().ToString("N"));
         _configuration = new TestConfiguration(DataFolder);
-        var reservation = new TcpListener(IPAddress.Loopback, 0);
-        reservation.Start();
-        var port = _port = ((IPEndPoint)reservation.LocalEndpoint).Port;
-        reservation.Stop();
-        _broker = new MqttFactory().CreateMqttServer(new MqttServerOptionsBuilder()
-            .WithDefaultEndpoint().WithDefaultEndpointBoundIPAddress(IPAddress.Loopback)
-            .WithDefaultEndpointPort(port).Build());
+        _broker = CreateBroker();
         var apiBuilder = WebApplication.CreateBuilder();
         apiBuilder.Logging.ClearProviders();
         apiBuilder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 0));
@@ -110,7 +104,7 @@ internal sealed class NodeIntegrationHarness : IAsyncDisposable
         builder.Services.AddSingleton<INodeMqttService>(services => new NodeMqttService(
             _configuration, services.GetRequiredService<ICommandService>(),
             services.GetRequiredService<IReportService>(), Log,
-            () => new NodeMqttClient(NodeId, "127.0.0.1", "", "", port)));
+            () => new NodeMqttClient(NodeId, "127.0.0.1", "", "", _port)));
         builder.Services.AddHostedService<MqttBackgroundService>();
         builder.Services.AddHostedService<DeviceSchedulerService>();
         _applier = new DeviceConfigurationApplier(_configuration, Devices, updatePlugins, Log, restart);
@@ -147,11 +141,42 @@ internal sealed class NodeIntegrationHarness : IAsyncDisposable
             }
             return Task.CompletedTask;
         };
-        PeerOptions = new MqttClientOptionsBuilder().WithClientId("test-orchestrator")
-            .WithTcpServer("127.0.0.1", port).Build();
     }
 
-    private MqttClientOptions PeerOptions { get; }
+    private MqttClientOptions PeerOptions => new MqttClientOptionsBuilder().WithClientId("test-orchestrator")
+        .WithTcpServer("127.0.0.1", _port).Build();
+
+    /// <summary>
+    /// The free port is found by binding port 0 and releasing it, so another process can take it before the broker
+    /// binds; <see cref="StartBrokerAsync"/> then retries on a new port.
+    /// </summary>
+    private MqttServer CreateBroker()
+    {
+        var reservation = new TcpListener(IPAddress.Loopback, 0);
+        reservation.Start();
+        _port = ((IPEndPoint)reservation.LocalEndpoint).Port;
+        reservation.Stop();
+        return new MqttFactory().CreateMqttServer(new MqttServerOptionsBuilder()
+            .WithDefaultEndpoint().WithDefaultEndpointBoundIPAddress(IPAddress.Loopback)
+            .WithDefaultEndpointPort(_port).Build());
+    }
+
+    private async Task StartBrokerAsync()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await _broker.StartAsync();
+                return;
+            }
+            catch (Exception) when (attempt < 5)
+            {
+                _broker.Dispose();
+                _broker = CreateBroker();
+            }
+        }
+    }
 
     /// <summary>Whether the broker delivered the last presence or status message as retained.</summary>
     public bool RetainedPresence { get; private set; }
@@ -169,7 +194,7 @@ internal sealed class NodeIntegrationHarness : IAsyncDisposable
         try
         {
             await harness._api.StartAsync();
-            await harness._broker.StartAsync();
+            await harness.StartBrokerAsync();
             await harness._peer.ConnectAsync(harness.PeerOptions);
             await harness._peer.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
                 .WithTopicFilter(Constants.Get(NodeId, MqttTopic.Report))
