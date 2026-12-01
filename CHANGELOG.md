@@ -5,16 +5,26 @@ publishes Docker images to GitHub Container Registry.
 
 ## [Unreleased]
 
-Device account sign-in: a device that signs in to a cloud account with an OAuth 2.0 authorization code (Netatmo
-first) can be connected from the UI through the orchestrator. Needs RIoT2.Core 2.4.0; existing plugins still load.
+## [2.5.0] - 2026-12-01
 
-- Changed: built on `RIoT2.Core.Node` and `RIoT2.Core.Hosting` 2.4.0.
-- Changed: built on `RIoT2.Core.Node`, `RIoT2.Core.Hosting` and `RIoT2.Core.Devices` 2.5.0; plugins built on 2.5.0
-  (RIoT2.Net.Devices with the EV charging report) need this node.
+The node's documents folder, for the EV charging cost report
+([I64](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/increments/phase-4b.md#i64-ev-charging-cost-ledger-and-report-m)).
+Plugins built on RIoT2.Core 2.5.0 (RIoT2.Net.Devices 2.3.0) need this node.
+
+- Changed: built on `RIoT2.Core.Node`, `RIoT2.Core.Hosting` and `RIoT2.Core.Devices` 2.5.0.
 - Added: the documents folder (`Data/documents`, on the `node-data` volume): `GET /api/node/documents` lists its files
   (`NodeDocument`: `name`, `size`, `modified`, `contentType`, newest first) and `GET /api/node/documents/{name}`
   downloads one, `Viewer` policy. Devices write reports there. A name is a plain file name (`NodeDocuments.IsValidName`):
   anything else is `400`, a missing file `404`. Tests: `DocumentEndpointTests`.
+
+## [2.4.0] - 2026-11-14
+
+The changes of 2.2.0, 2.3.0 (both 2026-11-04) and 2.4.0, not split by version.
+
+Device account sign-in: a device that signs in to a cloud account with an OAuth 2.0 authorization code (Netatmo
+first) can be connected from the UI through the orchestrator. Needs RIoT2.Core 2.4.0; existing plugins still load.
+
+- Changed: built on `RIoT2.Core.Node` and `RIoT2.Core.Hosting` 2.4.0.
 - Added: `POST /api/device/{id}/authorization/start` (`{ redirectUri, state }` → `{ authorizeUrl }`) and
   `POST /api/device/{id}/authorization/complete` (`{ code, redirectUri }`), `Admin` policy, for a device that
   implements `IDeviceWithAuthorization`, called through `DeviceCalls` with a 30 s timeout. Errors are
