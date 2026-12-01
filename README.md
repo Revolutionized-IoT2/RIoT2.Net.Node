@@ -20,7 +20,7 @@ How the node fits into the platform: [architecture overview](https://github.com/
 | `Services/` | Settings (`NodeOptions`), node configuration, MQTT hosted service and configuration coordination |
 | `PluginLoader.cs`, `PluginLoadContext.cs` | Runtime plugin loading; shares the assemblies in Core's `PluginHostContract` |
 | `Plugins/` | Plugin assemblies copied beside the executable for local/dev runs |
-| `Data/` | Runtime manifests, the saved configuration (`configuration.applied.json`), the plugin install journal and refused package, and development-only local configuration |
+| `Data/` | Runtime manifests, the saved configuration (`configuration.applied.json`), the plugin install journal and refused package, the documents devices write (`documents/`), and development-only local configuration |
 | `Tests/` | Hardware-free MSTest integration and unit tests |
 | `Dockerfile`, `Dockerfile_Arm64` | amd64 and arm64 production images |
 
@@ -195,6 +195,8 @@ This repository currently serves:
 | `GET` | `/api/device/configuration/templates` | Configuration templates, parameter definitions (Node 1.11.0) and Matter endpoint declarations from loaded devices |
 | `POST` | `/api/device/{id}/authorization/start` | Starts a device's account sign-in: `{ redirectUri, state }` → `{ authorizeUrl }` |
 | `POST` | `/api/device/{id}/authorization/complete` | Completes it with the provider's code: `{ code, redirectUri }` |
+| `GET` | `/api/node/documents` | Files devices wrote into `Data/documents`, such as the EV charging cost report (Core 2.5.0) |
+| `GET` | `/api/node/documents/{name}` | Downloads one; a name that isn't a plain document name is `400` |
 | `GET` | `/health` | ASP.NET Core health check |
 
 Loaded plugin controllers can add their own routes, such as the default devices plugin's

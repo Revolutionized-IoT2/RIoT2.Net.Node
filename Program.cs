@@ -221,6 +221,9 @@ app.MapGet("/api/node/plugin/manifest", (INodeConfigurationService configuration
 // Device status, configuration templates and account sign-in (start/complete).
 app.MapDeviceEndpoints();
 
+// The documents that devices write, such as reports (Core 2.5.0).
+app.MapDocumentEndpoints();
+
 app.MapHealthChecks("/health").AllowAnonymous();
 
 if (builder.Environment.IsDevelopment())

@@ -64,6 +64,7 @@ docker buildx build --platform linux/arm64 --secret id=nuget_token,env=NUGET_AUT
 |---|---|
 | `Program.cs` | DI setup, plugin loading, device configuration application and node Minimal API endpoints |
 | `DeviceEndpoints.cs` | Device Minimal API endpoints: status, configuration templates and account sign-in (start/complete) |
+| `DocumentEndpoints.cs` | The documents folder `Data/documents` (Core 2.5.0): list and download by name |
 | `PluginLoader.cs` | Loads every `Plugins/*.dll`; reports what loaded and what failed (`PluginLoadResult`), which decides a rollback |
 | `PluginLoadContext.cs` | Plugin `AssemblyLoadContext`; shares the assemblies in Core's `PluginHostContract` with the host |
 | `Services/ConfigurationService.cs` | Node configuration from `IOptions<NodeOptions>`, and Debug-only local device configuration |
@@ -84,7 +85,8 @@ The code side of these hub contracts is in this repository:
   `Program.cs` serves `GET /api/node/manifest`, `GET /api/node/plugin/manifest` and `GET /health`;
   `DeviceEndpoints.cs` serves `GET /api/device/status`, `GET /api/device/configuration/templates` and the
   `Admin` sign-in routes `POST /api/device/{id}/authorization/start` and `.../complete` (Core 2.4.0). Never log
-  the sign-in code or state.
+  the sign-in code or state. `DocumentEndpoints.cs` serves `GET /api/node/documents` and
+  `GET /api/node/documents/{name}` (Core 2.5.0, read-only); check names only with `NodeDocuments`.
 - [mqtt-topics.md](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/contracts/mqtt-topics.md):
   Core's `NodeMqttService` handles online, configuration, command and report topics; this host
   wires it into the ASP.NET Core lifetime.
