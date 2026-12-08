@@ -93,6 +93,43 @@ public class NodeDesiredStateTests
     }
 
     [TestMethod]
+    public async Task NodeStartsWithSavedConfigurationContainingForecastSchema()
+    {
+        await using var plc = new SimulatedEasyPlc();
+        NodeDeviceConfiguration WithForecast(NodeIntegrationHarness node)
+        {
+            var config = node.ConfigurationFor(plc);
+            config.DeviceConfigurations[0].CommandTemplates!.Add(new CommandTemplate
+            {
+                Id = "cmd-forecast",
+                Name = "Prices",
+                Address = "prices",
+                Type = RIoT2.Core.ValueType.Entity,
+                Schema = ValueSchema.Forecast(ValueSchema.Number("c/kWh"))
+            });
+            return config;
+        }
+
+        string folder;
+        NodeDeviceConfiguration desired;
+        await using (var first = await NodeIntegrationHarness.StartAsync())
+        {
+            desired = await first.SendDesiredAsync(WithForecast(first), 4);
+            await first.WaitAppliedAsync("initial");
+            await first.StatusAsync(s => s.State == NodeConfigurationState.Applied);
+            folder = first.DataFolder;
+        }
+
+        await using var restarted = await NodeIntegrationHarness.StartAsync(dataFolder: folder);
+        await restarted.WaitAppliedAsync("initial");
+        var status = await restarted.StatusAsync(s => s.State == NodeConfigurationState.Applied);
+        Assert.AreEqual(4, status.AppliedRevision);
+        Assert.AreEqual(desired.Hash, status.AppliedHash);
+        Assert.AreEqual(0, restarted.Fetches);
+        Assert.IsFalse(restarted.Log.Errors.TryRead(out _));
+    }
+
+    [TestMethod]
     public async Task FailedFetchKeepsTheConfigurationAndReportsFailed()
     {
         await using var plc = new SimulatedEasyPlc();

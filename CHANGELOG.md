@@ -5,6 +5,12 @@ publishes Docker images to GitHub Container Registry.
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-08
+
+- Fixed: updated to `RIoT2.Core.*` 2.5.1, which overrides `ReadAsPropertyName` and `WriteAsPropertyName` on
+  `LenientStringConverter`. Loading a saved or downloaded node configuration with `ValueSchema.Properties` (such as a
+  forecast schema) threw `NotSupportedException`. Existing plugins built on Core 2.5.0 continue to work unchanged.
+
 ## [2.5.0] - 2026-12-01
 
 The node's documents folder, for the EV charging cost report
